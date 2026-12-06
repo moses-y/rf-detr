@@ -1203,6 +1203,34 @@ APIs described here may change or may never ship in a release, so use the <a hre
   
   
     <li class="md-nav__item">
+      <a href="../../learn/history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brief History of CV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../learn/benchmarks/" class="md-nav__link">
         
   
@@ -4619,17 +4647,6 @@ APIs described here may change or may never ship in a release, so use the <a hre
 </li>
       
         <li class="md-nav__item">
-  <a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_ema_only)" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;eval_ema_only
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_base_model)" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6644,17 +6661,6 @@ APIs described here may change or may never ship in a release, so use the <a hre
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;log_per_class_metrics
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_ema_only)" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;eval_ema_only
       
     </span>
   </a>
@@ -9355,7 +9361,9 @@ files (instead of full <code>.ckpt</code> files) and to track a separate EMA che
 <p>At the end of training the overall winner (regular vs EMA, strict <code>&gt;</code> for EMA) is copied to
 <code>checkpoint_best_total.pth</code> and optimizer/scheduler state is stripped via
 :func:<code>rfdetr.utilities.state_dict.strip_checkpoint</code>.  The stripped payload records <code>best_total_source</code>
-(<code>"ema"</code> or <code>"regular"</code>) so the winning source is recoverable after reload.</p>
+(<code>"ema"</code> or <code>"regular"</code>) so the winning source is recoverable after reload.  Every rank then loads those
+weights into the module, so the model <code>RFDETR.train()</code> leaves for <code>predict()</code> and <code>export()</code> is the selected
+one, not the final epoch's.</p>
 <p>When EMA tracking is enabled (<code>monitor_ema</code> set), EMA-named checkpoints are always left on disk for clarity:
 <code>checkpoint_best_ema.pth</code> (backfilled with the final EMA weights if the EMA metric never improved) and
 <code>last_ema.pth</code> (final EMA weights, mirroring <code>last.pth</code> for the live model).</p>
@@ -10083,28 +10091,10 @@ always computed when <code>trainer.test()</code> is called.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-<h2 id="rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_ema_only)" class="doc doc-heading doc-heading-parameter">                  <code>eval_ema_only</code>
-<a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_ema_only)" class="headerlink" title="Permanent link">&para;</a></h2>            </td>
-            <td>
-                  <code><span title="bool">bool</span> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Deprecated compatibility flag from the pre-1.10 callback API. When explicitly supplied,
-<code>True</code> selects EMA-only evaluation and <code>False</code> selects base-plus-EMA evaluation, preserving the old
-keyword and positional behavior. Omit it for the new default.</p>
-              </div>
-            </td>
-            <td>
-                  <code>None</code>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
 <h2 id="rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_base_model)" class="doc doc-heading doc-heading-parameter">                  <code>eval_base_model</code>
 <a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback(eval_base_model)" class="headerlink" title="Permanent link">&para;</a></h2>            </td>
             <td>
-                  <code><span title="bool">bool</span> | None</code>
+                  <code><span title="bool">bool</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -10117,7 +10107,7 @@ forward pass, so both models are evaluated from independent predictions.</p>
               </div>
             </td>
             <td>
-                  <code>None</code>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -10205,7 +10195,7 @@ for the model <code>validation_step</code> forwarded (the same track the macro-F
 
 
 <h3 id="rfdetr.training.callbacks.coco_eval.COCOEvalCallback.__init__" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">max_dets</span><span class="o">=</span><span class="n">DEFAULT_KEYPOINT_MAX_DETS</span><span class="p">,</span> <span class="n">segmentation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eval_interval</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log_per_class_metrics</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">keypoint_oks_sigmas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">in_notebook</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eval_ema_only</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eval_base_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eval_backend</span><span class="o">=</span><span class="s1">'vernier'</span><span class="p">,</span> <span class="n">min_class_support</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">class_agnostic</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">max_dets</span><span class="o">=</span><span class="n">DEFAULT_KEYPOINT_MAX_DETS</span><span class="p">,</span> <span class="n">segmentation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eval_interval</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">log_per_class_metrics</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">keypoint_oks_sigmas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">in_notebook</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eval_base_model</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eval_backend</span><span class="o">=</span><span class="s1">'vernier'</span><span class="p">,</span> <span class="n">min_class_support</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">class_agnostic</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#rfdetr.training.callbacks.coco_eval.COCOEvalCallback.__init__" class="headerlink" title="Permanent link">&para;</a></h3>
 
